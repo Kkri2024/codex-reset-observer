@@ -1,3 +1,4 @@
+import { elapsed, ReadingTime } from './ReadingTime';
 import { useRef, useState } from 'react';
 import { ArrowDown, ChevronDown } from 'lucide-react';
 import { formatTime, type Event, type Zone } from './data';
@@ -17,7 +18,7 @@ function freshness({reading,timeline,now}:Props) {
 function Stamp(props:Props) {
   const warning = freshness(props);
   return <div role="status" className={warning?'timeline-warning':'meta'}>
-    {warning}{props.timeline && <>{warning && ' · '}时间线更新 {formatTime(props.timeline.updated,props.zone)}</>}
+    {warning}{props.timeline && <>{warning && ' · '}更新于 {formatTime(props.timeline.updated,props.zone)}</>}
   </div>;
 }
 function Time({at,zone,dayOnly}:{at:string;zone:Zone;dayOnly?:boolean}) {
@@ -28,8 +29,12 @@ function Source() {
 }
 export function Overview({legacy,show,...props}:Props & {legacy:Event[];show:(kind:Category)=>void}) {
   const {timeline,zone}=props;
+  const last=categories.map(kind=>timeline?.[kind].announcement?.at)
+    .filter((at):at is string=>!!at && Date.parse(at)<=props.now)
+    .sort((a,b)=>Date.parse(b)-Date.parse(a))[0];
+  const age=last&&elapsed(last,props.now);
   return <section className="today-panel public-panel" aria-labelledby="today-title">
-    <div className="today-heading"><h1 id="today-title">公共重置状态</h1><span className="meta">独立观察 · 非官方</span></div>
+    <div className="today-heading"><h1 id="today-title">公共重置状态</h1>{age&&<span className="meta age">距上次公告已过 {age}</span>}<span className="meta independent">独立观察 · 非官方</span></div>
     <Stamp {...props}/>
     {categories.map(kind=>{
       const item=timeline?.[kind], latest=item?.latest, announcement=item?.announcement;
@@ -37,8 +42,9 @@ export function Overview({legacy,show,...props}:Props & {legacy:Event[];show:(ki
       return <div className="reset-line" key={kind}>
         <h2>{labels[kind]}</h2>
         {latest ? <>
-          <div>
-            <div className="reset-time">{states[latest.status]} <Time at={latest.at} zone={zone}/></div>
+          <span className={'badge '+latest.status}>{states[latest.status]}</span>
+          <div className="reset-description">
+            <div className="reset-time"><ReadingTime at={latest.at} zone={zone} now={props.now}/></div>
             {latest.status==='preview' && <p>预告时间不代表已经生效。</p>}
             {latest.status==='observed' && <p>仅代表来源监测账户的情况。</p>}
             {latest.status==='uncertain' && item.historyAnnouncement
@@ -51,7 +57,7 @@ export function Overview({legacy,show,...props}:Props & {legacy:Event[];show:(ki
             {latest.url && <a target="_blank" rel="noopener noreferrer" href={latest.url}>查看原帖 ↗</a>}
             <button className="text-button" aria-label={labels[kind]+' · 核对证据'} aria-controls="timeline-proof" onClick={()=>show(kind)}>核对证据 <ArrowDown size={14}/></button>
           </div>
-        </> : <div>
+        </> : <div className="reset-fallback">
           {timeline && <p>时间线尚未收录此类记录，未收录不代表未发生。</p>}
           {fallback ? <p>历史参考 · {fallback.origins.map(id=>`codexreset.${id}`).join('、')} <Time at={fallback.at} zone={zone} dayOnly={fallback.dayOnly}/> {fallback.url && <a href={fallback.url} target="_blank" rel="noopener noreferrer">查看来源 ↗</a>}</p>
             : !timeline && (props.reading.requests.timeline.outcome==='waiting'?<div className="waiting-line"/>:<p>当前状态未知</p>)}
