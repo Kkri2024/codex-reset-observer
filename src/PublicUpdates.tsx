@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { formatTime, type Event, type Zone } from './data';
-import { advanceAlerts, normalizeAudit, normalizeFeed, normalizeTimeline, PUBLIC_HOME, publicStale, type AlertCursor, type PublicRecord } from './publicEvidence';
+import { formatTime, type Zone } from './data';
+import { advanceAlerts, normalizeAudit, normalizeFeed, PUBLIC_HOME, publicStale, type AlertCursor } from './publicEvidence';
 import type { Reading } from './store';
 
 function Link({href,children}:{href:string;children:React.ReactNode}) {
@@ -16,16 +16,9 @@ function PartState({reading,part,updated,stale,zone}:{reading:Reading;part:strin
     fetched?'本机缓存 · 等待更新':'等待更新';
   return <p className="meta public-source-state">{request?.outcome==='success'&&!stale?`更新：${formatTime(updated,zone)}`:`${state} · 上游更新：${formatTime(updated,zone)}`}</p>;
 }
-function recordName(record:PublicRecord) {
-  if(record.status==='observed') return record.kind==='banked'?'第三方观察到赠送次数':'第三方观察到公共重置';
-  if(record.status==='announced') return record.kind==='banked'?'赠送次数公告':'公共重置公告';
-  return record.kind==='banked'?'赠送次数相关记录':'公共重置相关记录';
-}
-export function PublicUpdates({reading,legacy,zone,now}:{reading:Reading;legacy:Event[];zone:Zone;now:number}) {
-  const feedRaw=reading.parts.feed?.raw,timelineRaw=reading.parts.timeline?.raw;
+export function PublicUpdates({reading,zone,now}:{reading:Reading;zone:Zone;now:number}) {
+  const feedRaw=reading.parts.feed?.raw;
   const feed=useMemo(()=>readPart(feedRaw,normalizeFeed),[feedRaw]);
-  const timeline=useMemo(()=>readPart(timelineRaw,normalizeTimeline),[timelineRaw]);
-  const timelineStale=!timeline||publicStale(timeline.updated,now);
   const feedStale=!feed||feed.stale||publicStale(feed.updated,now);
   const feedCurrent=!feedStale&&reading.requests.feed?.outcome==='success';
   const openedAt=useRef(Date.now()), cursor=useRef<AlertCursor|null>(null), [unread,setUnread]=useState(0), [showAll,setShowAll]=useState(false);
@@ -35,30 +28,7 @@ export function PublicUpdates({reading,legacy,zone,now}:{reading:Reading;legacy:
     cursor.current=next.cursor;
     if(next.added.length) setUnread(n=>n+next.added.length);
   },[feed,feedCurrent,reading.requests.feed]);
-  const records=timeline?.entries??[];
-  const latest=records.at(0);
-  const fallback=!latest&&legacy.find(e=>!e.conflict&&['banked','global'].includes(e.kind));
-  const cards=latest?[latest,...new Set([
-    records.find(e=>e.kind==='banked'&&e.status==='announced'&&e.url),
-    records.find(e=>e.kind==='global')
-  ].filter((e):e is PublicRecord=>!!e&&e!==latest))]:[];
   return <>
-    <section className="today-panel public-panel" aria-labelledby="today-title">
-      <div className="today-heading"><span className="eyebrow">公共重置状态</span><span className="meta">独立观察 · 非官方</span></div>
-      <h1 id="today-title">{latest?`最新收录：${recordName(latest)}`:'暂无可核对的公共重置信息'}</h1>
-      <PartState reading={reading} part="timeline" updated={timeline?.updated??null} stale={timelineStale} zone={zone}/>
-      {cards.length?<ul className="public-list status-list">{cards.map((e,i)=>{
-        const old=legacy.find(l=>e.url&&normalizePostLink(l.url)===e.url);
-        const conflict=old&&(old.conflict||old.kind!==e.kind||Math.abs(Date.parse(old.at)-Date.parse(e.at))>60000);
-        return <li key={`${e.id}:${i}`}>
-          <div className="public-row-head">{i>0&&<strong>{recordName(e)}</strong>}<time dateTime={e.at}>{formatTime(e.at,zone)}</time></div>
-          <p>{e.status==='observed'?'仅为来源或其监测账户的观察，其他账户到账情况未知。':e.status==='announced'?'公告已收录，实际生效范围与到账状态待核实。':'记录类型或生效情况尚未确认。'}{e.effective&&` 来源另列生效时间：${formatTime(e.effective,zone)}。`}{e.kind==='banked'&&' 赠送次数通常需自行使用。'}</p>
-          {conflict&&<p className="warning">旧历史来源对同一原帖的类型或时间记录有差异。</p>}
-          {e.url&&<Link href={e.url}>查看原帖</Link>}
-        </li>;
-      })}</ul>:fallback?<div className="latest-record"><div><strong>其他来源历史参考：{fallback.kind==='banked'?'赠送次数':'公共重置'}</strong><p>{formatTime(fallback.at,zone,fallback.dayOnly)} · {fallback.origins.join('、')} · 仅作历史参考，当前生效状态未知</p></div>{fallback.url&&<Link href={fallback.url}>查看来源记录</Link>}</div>:<p className="empty compact">可查看下方历史和来源状态；未收录不代表未发生。</p>}
-      <Credit/>
-    </section>
     <section id="tibo" aria-labelledby="tibo-title">
       <div className="section-head"><h2 id="tibo-title">Tibo 重置动态</h2></div>
       <PartState reading={reading} part="feed" updated={feed?.updated??null} stale={feedStale} zone={zone}/>
@@ -76,10 +46,6 @@ export function PublicUpdates({reading,legacy,zone,now}:{reading:Reading;legacy:
   </>;
 }
 
-function normalizePostLink(href:string) {
-  const match=/^https:\/\/(?:www\.)?(?:twitter|x)\.com\/thsottiaux\/status\/(\d+)/i.exec(href);
-  return match?`https://x.com/thsottiaux/status/${match[1]}`:'';
-}
 export function ForecastEvidence({reading,legacy,zone,now}:{reading:Reading;legacy:Reading[];zone:Zone;now:number}) {
   const raw=reading.parts.audit?.raw;
   const audit=useMemo(()=>readPart(raw,normalizeAudit),[raw]);

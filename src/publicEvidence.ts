@@ -46,7 +46,7 @@ export function normalizeFeed(raw: unknown, now = Date.now()) {
   return {updated, stale:r.stale, scope:string(r.source_scope), inconsistent:inconsistent.size, posts:entries};
 }
 export interface PublicRecord {
-  id:string; at:string; kind:'banked'|'global'; status:'observed'|'announced'|'uncertain'; url:string;
+  id:string; at:string; kind:'banked'|'global'; status:'observed'|'announced'|'preview'|'uncertain'; url:string;
   effective:string|null;
 }
 export function normalizeTimeline(raw:unknown, now=Date.now()) {
@@ -61,7 +61,7 @@ export function normalizeTimeline(raw:unknown, now=Date.now()) {
     const observed=['observed','operator-observed'].includes(source) &&
       (e.banked_state==='available'||e.observation_result==='reset_observed');
     if (!url && !observed) continue;
-    const status=observed?'observed':e.preview===true||e.announcement_state==='announced'||e.banked_grant===true?'announced':'uncertain';
+    const status=observed?'observed':e.preview===true?'preview':e.announcement_state==='announced'||e.banked_grant===true?'announced':'uncertain';
     const effective=timestamp(e.effective_at);
     entries.push({id,at,kind:type==='credits'?'banked':'global',status,url,effective});
   }

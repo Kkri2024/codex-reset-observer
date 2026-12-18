@@ -56,12 +56,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 @media(max-width:600px){.site-header{padding:14px 16px;gap:8px 12px}.site-header nav{border-color:#d5d5c9}.site-header nav a{min-height:44px}.header-controls{min-width:100%}main{margin:18px 16px 0}main>section:not(.today-panel){margin-top:38px}.today-panel{padding:20px 18px;box-shadow:3px 4px 0 #dce2d7}.today-panel h1{font-size:23px;line-height:1.35;margin:12px 0 8px}.today-heading{align-items:flex-start}.section-head{margin-bottom:14px}h2{font-size:20px}.public-list>li,.public-panel .public-list>li{padding:14px}.public-row-head{align-items:flex-start}.public-row-head time{width:100%}.history-toolbar{padding:12px}.history-row{padding:17px 2px}.history-date{gap:8px;flex-wrap:wrap}.history-actions{flex-wrap:wrap}.stats-summary{gap:12px 20px}.source-row>summary .state{overflow-wrap:anywhere}}
 
 /* 信息分层：最新记录、日历与按需展开的详情 */
-.public-panel .status-list{gap:0;margin-top:8px}
-.public-panel .status-list>li{background:transparent;border:0;border-radius:0;box-shadow:none;padding:12px 0;border-bottom:1px dashed #c7cabe}
-.public-panel .status-list>li:first-child{padding-top:4px}
-.public-panel .status-list>li:first-child time{font-size:19px;font-weight:700;color:var(--blue)}
-.public-panel .status-list p{margin:5px 0}
-.public-panel .status-list a{min-height:36px}
 .feed-toggle{margin-top:16px}
 .stats-disclosure{margin-top:36px;border-block:1px dashed #c7cabe}
 .stats-disclosure>summary{font-size:17px;font-weight:700;color:var(--ink);min-height:58px;justify-content:space-between}
@@ -82,3 +76,37 @@ section,main{scroll-margin-top:110px}
 .reading-notes p{line-height:1.7}
 @media(max-width:1000px){section,main{scroll-margin-top:160px}}
 @media(max-width:600px){.site-header{padding-block:8px;gap:3px 10px}.site-header nav a{min-height:36px}.site-header nav{padding-top:0}.header-controls .primary{min-height:38px}section,main{scroll-margin-top:180px}}
+
+/* 公共状态和原帖对照 */
+.public-panel .today-heading{align-items:center}
+.public-panel h1#today-title{font-size:26px;margin:0 0 6px}
+.timeline-warning{font-size:13px;font-weight:600;color:var(--amber)}
+.reset-line{display:grid;grid-template-columns:150px 1fr auto;align-items:center;gap:16px;padding:18px 0;border-bottom:1px dashed #bec6b9}
+.reset-line h2{font-size:17px}
+.reset-time,.reset-actions{display:flex;align-items:center;gap:16px}
+.reset-time{font-size:14px;color:var(--blue);font-weight:600;flex-wrap:wrap}
+.reset-time time{font-size:18px}
+.reset-line time,.proof-row time{font-variant-numeric:tabular-nums}
+.reset-line p{font-size:13px;color:var(--muted);margin-top:4px}
+.reset-line .warning{color:var(--amber)}
+.reset-actions a,.reset-actions button,.proof-row a{font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+.waiting-line{background:var(--line);height:14px;width:min(240px,80%);border-radius:5px}
+#timeline-proof{scroll-margin-top:165px;margin:0 0 14px;padding-bottom:2px}
+#timeline-proof[open]{padding-bottom:14px}
+#timeline-proof summary{justify-content:space-between;font-size:15px}
+#timeline-proof[open] summary svg{transform:rotate(180deg)}
+#timeline-proof .tabs{margin:10px 0}
+.proof-group{border-top:1px dashed #bec6b9;padding:10px 0;font-size:14px}
+.proof-row{display:grid;align-items:center;gap:4px 14px;grid-template-columns:2fr 1.3fr 1.2fr auto}
+.proof-row>span:nth-child(5){grid-column:1/-1}
+@media(max-width:820px){
+  .reset-line{grid-template-columns:1fr;gap:5px;padding:14px 0 6px}
+  .reset-actions{gap:24px}
+  .reset-time{justify-content:space-between;gap:4px}
+  .reset-time time{font-size:16px}
+  .public-panel h1#today-title{font-size:22px}
+  .proof-row{grid-template-columns:1fr auto;gap:0 8px;padding-top:6px;font-size:13px}
+  .proof-row strong,.proof-row>span:first-child{grid-column:1/-1}
+  .proof-row time{grid-column:1/-1}
+  #timeline-proof .tabs button{font-size:13px;padding:6px 8px}
+}
