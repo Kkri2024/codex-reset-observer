@@ -182,3 +182,41 @@ a,button,select,summary{transition:color 200ms ease-out,background-color 200ms e
 @keyframes instrument-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:640px){.reset-dashboard{padding:16px;border-radius:20px}.dashboard-label,.dashboard-caption{font-size:11px;flex-wrap:wrap}.instrument{grid-template-columns:1fr;gap:24px;padding:26px 24px}.last-reading{border-left:0;border-top:1px solid #ffffff38;padding:20px 0 0}.countdown{font-size:32px}}
 @media(prefers-reduced-motion:reduce){.instrument{animation:none}.more-details>summary span{transition:none}}
+/* Compact, independently navigable detail card */
+main > .detail-card {margin-top:20px;background:#faf8ef;border:1px solid #d8d4bd;border-radius:18px;overflow:hidden;box-shadow:0 10px 28px rgba(37,54,45,.06)}
+.detail-tabs {display:flex;gap:6px;padding:12px 20px 0;border-bottom:1px solid #dedfce}
+.detail-tabs button {appearance:none;border:0;border-bottom:3px solid transparent;border-radius:9px 9px 0 0;background:transparent;color:#657970;padding:11px 22px;font:inherit;font-weight:700;cursor:pointer}
+.detail-tabs button[aria-selected="true"] {color:#173f39;border-bottom-color:#234e46;background:#f0f2e7}
+.detail-tabs button:hover {color:#173f39;background:#f0f2e7}
+.detail-tabs button:focus-visible {outline:2px solid #35756b;outline-offset:-3px}
+.detail-card > [role="tabpanel"] {padding:22px 24px 24px}
+.detail-card [hidden] {display:none !important}
+.detail-card section {margin:0}
+.detail-card .section-head {margin-bottom:12px}
+.detail-card :is(.feed-more,.history-more,.aux-disclosure) {margin:12px 0;border-top:1px solid #dedfce;border-bottom:1px solid #dedfce}
+.detail-card :is(.feed-more,.history-more,.aux-disclosure) > summary {display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;cursor:pointer;list-style:none;color:#31554e;font-weight:700}
+.detail-card :is(.feed-more,.history-more,.aux-disclosure) > summary::-webkit-details-marker {display:none}
+.detail-card :is(.feed-more,.history-more,.aux-disclosure)[open] > summary svg {transform:rotate(180deg)}
+.detail-card :is(.feed-filter,.history-actions,.history-toolbar) {margin:8px 0 14px}
+.detail-card .stats-disclosure {margin-top:12px}
+.detail-card .aux-disclosure > section {margin:16px 0}
+.detail-card .source-summary-meta {margin-left:auto;color:#6e7c72;font-size:12px;font-weight:400}
+.detail-card .public-list {gap:0;margin:20px 0 0}
+.detail-card .public-list > li {position:relative;margin-left:7px;padding:0 0 22px 24px;background:transparent;border:0;border-left:2px solid #d4dfd0;border-radius:0;box-shadow:none}
+.detail-card .public-list > li::before {content:"";position:absolute;left:-6px;top:5px;width:10px;height:10px;border-radius:50%;background:#628b79;box-shadow:0 0 0 4px #faf8ef}
+.detail-card .public-list > li:last-child {border-left-color:transparent}
+@media(max-width:600px) {
+  main > .detail-card {margin-top:16px;border-radius:16px}
+  .detail-card > [role="tabpanel"] {padding:18px 16px}
+  .detail-tabs {padding:8px 12px 0}
+  .detail-tabs button {flex:1;padding:11px 10px}
+  .detail-card .source-row > summary {flex-wrap:wrap}
+  .detail-card .source-summary-meta {order:3;flex-basis:100%;margin-left:0}
+}
+.detail-card .history-list {margin-left:7px}
+.detail-card .history-row {position:relative;border-left:2px solid #d4dfd0;padding-left:20px}
+.detail-card .history-row::before {content:"";position:absolute;left:-6px;top:25px;width:10px;height:10px;border-radius:50%;background:#628b79;box-shadow:0 0 0 4px #faf8ef}
+.detail-card .history-row:last-child {border-left-color:transparent}
+.detail-card .history-row {border-left:0;background:linear-gradient(#d4dfd0,#d4dfd0) 4px 0/2px 100% no-repeat}
+.detail-card .history-row::before {left:0}
+.detail-card .history-row:last-child {background-size:2px 25px}

@@ -40,13 +40,12 @@ export function PublicUpdates({reading,zone,now}:{reading:Reading;zone:Zone;now:
         <div><h2 id="tibo-title">Tibo 重置动态</h2>
           <PartState reading={reading} part="feed" updated={feed?.updated??null} stale={feedStale} zone={zone}/>
         </div>
-        <div className="feed-filter" role="group" aria-label="按重置相关性筛选">
+        </div><details className="feed-more"><summary>筛选动态{filter!=='全部'?` · ${filter}`:''} <ChevronDown size={16}/></summary><div className="feed-filter" role="group" aria-label="按重置相关性筛选">
           <span className="meta">重置相关性</span>
           {['全部','已确认','待确认'].map(label=><button key={label} aria-pressed={filter===label}
             onClick={()=>{setFilter(label);setShowAll(false);}}>{label}</button>)}
         </div>
-      </div>
-      <div role="status" className={unread?'new-post-notice':''}>{unread>0&&<><strong>发现 {unread} 条新的重置相关动态</strong> <button className="secondary" onClick={()=>setUnread(0)}>标为已读</button></>}</div>
+      </details><div role="status" className={unread?'new-post-notice':''}>{unread>0&&<><strong>发现 {unread} 条新的重置相关动态</strong> <button className="secondary" onClick={()=>setUnread(0)}>标为已读</button></>}</div>
       {feed?.inconsistent ? <p className="notice">同一帖子存在内容或时间冲突，已隐藏冲突记录并暂停本次提醒。</p>:null}
       {feed&&feed.scope!=='timeline'&&<p className="notice">当前来源只提供部分动态，可能缺少帖子或回复。</p>}
       {posts.length?<ul className="public-list">{posts.slice(0,showAll?12:3).map(post=><li key={post.id} className={post.relevant?undefined:"pending"}>
